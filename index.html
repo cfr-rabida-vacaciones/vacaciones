@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pedir vacaciones</title>
+<meta name="claude:search" content="Página para pedir días de vacaciones o permisos de un operario. Se busca al operario por código o nombre, se tocan los días en un calendario mensual y se envía la petición por WhatsApp con el mensaje ya escrito. Parece un almanaque de pared con cabecera roja.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool for site foremen on a phone
+   IDEA the paper wall almanac of a site office
+   PICTURE the month grid, large, days tapped
+   COLOUR white paper, black ink, almanac red, blue selected, WhatsApp green on the send button
+   TYPE Barlow Condensed + Barlow
+   LAYOUT one column on phone; calendar left, steps right on laptop */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--paper:light-dark(#f5f3ee,#1d1d1b);--ink:light-dark(#151515,#f1efe9);--mute:light-dark(#5d5a54,#aaa69d);--line:light-dark(#dcd8cf,#363531);--red:light-dark(#c8102e,#ff5c70);--sel:light-dark(#1d4ed8,#6f96ff);--wa:#1f9d55}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.top{background:var(--red);color:#fff;padding:18px max(4vw,16px)}
+.top h1{font-size:clamp(32px,6vw,46px)}
+.top p{margin:4px 0 0;opacity:.92}
+.wrap{max-width:1100px;margin:0 auto}
+main{padding:18px max(4vw,16px) 40px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(18px,3vw,40px);align-items:start}
+.paso{margin-bottom:18px}
+.paso h2{font-size:24px;margin-bottom:6px}
+.paso h2 span{display:inline-block;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);text-align:center;line-height:30px;font-size:18px;margin-right:6px}
+input[type=search],textarea,select{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+textarea{min-height:64px}
+.res{display:grid;gap:6px;margin-top:8px;max-height:340px;overflow-y:auto;padding-right:4px;border-top:1px solid var(--line);padding-top:8px}
+.res button{text-align:left;min-height:46px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer}
+.res b{font-family:"Barlow Condensed",sans-serif;font-size:20px;margin-right:8px}
+.elegido{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;background:var(--sel);color:#fff;font-weight:600}
+.elegido button{background:#fff;color:#151515;border:0;border-radius:8px;min-height:40px;padding:6px 12px;cursor:pointer}
+.cal{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px}
+.calh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.calh h2{font-size:clamp(28px,5vw,38px);text-transform:capitalize}
+.calh button{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:22px;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dw{font-size:13px;color:var(--mute);text-align:center;font-weight:600}
+.dw.we{color:var(--red)}
+.d{aspect-ratio:1/1;min-height:42px;border:1px solid var(--line);background:var(--bg);border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.d b{font:700 clamp(19px,3.6vw,30px)/1 "Barlow Condensed",sans-serif}
+.d i{font-style:normal;font-size:11px;font-weight:600}
+.d.no{color:var(--red);background:transparent;border-style:dashed;cursor:default}
+.d.hoy{box-shadow:inset 0 0 0 2px var(--ink)}
+.d.sel{background:var(--sel);border-color:var(--sel);color:#fff}
+.d.out{visibility:hidden}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--sel);color:#fff;border-radius:16px;padding:4px 10px;font-size:14px;white-space:nowrap}
+.tipos{display:flex;gap:8px;flex-wrap:wrap}
+.tipos label{flex:1 1 140px;display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-weight:600}
+.tipos input{width:20px;height:20px}
+.enviar{display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:14px;background:var(--wa);color:#fff;font-weight:700;font-size:18px;text-decoration:none}
+.enviar.off{opacity:.4;pointer-events:none}
+.sec{margin-top:8px;width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;background:transparent;cursor:pointer;font-weight:600}
+.nota{font-size:14px;color:var(--mute);margin-top:8px}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}.cal{padding:8px}.grid{gap:3px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <h1>Pedir vacaciones</h1>
+  <p>Busca al operario, toca los días y envíalo por WhatsApp.</p>
+</div></header>
+<section id="lock" style="max-width:420px;margin:40px auto;padding:0 16px">
+  <h2 style="font-size:28px;margin-bottom:8px">Clave de acceso</h2>
+  <p style="color:var(--mute);margin:0 0 12px">Escribe la clave que te ha dado la oficina.</p>
+  <input type="password" id="clave" autocomplete="off" style="width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)">
+  <button id="entrar" style="margin-top:10px;width:100%;min-height:52px;border:0;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:700">Entrar</button>
+  <p id="lockMsg" style="color:var(--red);font-weight:600;min-height:1.5em"></p>
+</section>
+<main id="app" hidden><div class="wrap cols">
+  <section>
+    <div class="paso">
+      <h2><span>1</span>Operario</h2>
+      <div id="opBox">
+        <input type="search" id="q" placeholder="Escribe código o nombre, o elige de la lista" autocomplete="off">
+        <div class="res" id="res"></div>
+      </div>
+      <div class="elegido" id="elegido" hidden><span id="opTxt"></span><button id="cambiar">Cambiar</button></div>
+    </div>
+    <div class="paso">
+      <h2><span>2</span>Tipo</h2>
+      <div class="tipos">
+        <label><input type="radio" name="tipo" value="VACACIONES" checked> Vacaciones</label>
+        <label><input type="radio" name="tipo" value="OTRO PERMISO"> Otro permiso</label>
+      </div>
+    </div>
+    <div class="paso" id="pasoNota">
+      <h2>Nota (opcional)</h2>
+      <textarea id="nota"></textarea>
+    </div>
+  </section>
+  <section>
+    <div class="paso">
+      <h2><span>3</span>Días</h2>
+      <div class="cal">
+        <div class="calh">
+          <button id="prev" aria-label="Mes anterior">‹</button>
+          <h2 id="mes"></h2>
+          <button id="next" aria-label="Mes siguiente">›</button>
+        </div>
+        <div class="grid" id="grid"></div>
+      </div>
+      <div class="chips" id="chips" style="margin-top:10px"></div>
+    </div>
+    <div class="paso">
+      <h2><span>4</span>Enviar</h2>
+      <a class="enviar off" id="wa" href="#" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+      <button class="sec" id="copiar">Copiar el texto</button>
+      <p class="nota" id="aviso">Al pulsar se abre WhatsApp con el mensaje escrito: elige el grupo VACACIONES EMPRESA y envía.</p>
+    </div>
+  </section>
+</div></main>
+<script>
+{
+let OPS=[];
+const NOLAB=["2026-01-01","2026-01-06","2026-04-02","2026-04-03","2026-05-01","2026-10-12","2026-11-02","2026-12-07","2026-12-08","2026-12-25","2026-01-05","2026-12-24","2026-12-31"];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase();
+const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const DS=['lun','mar','mié','jue','vie','sáb','dom'];
+const key=(y,m,d)=>y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+const hoy=new Date(),HOY=key(hoy.getFullYear(),hoy.getMonth(),hoy.getDate());
+const S={op:null,sel:new Set(),month:new Date(hoy.getFullYear(),hoy.getMonth(),1)};
+const fmt=k=>{const[y,m,d]=k.split('-').map(Number);const t=new Date(y,m-1,d);return DS[(t.getDay()+6)%7]+' '+String(d).padStart(2,'0')+'/'+String(m).padStart(2,'0')+'/'+y};
+
+function buscar(){
+  const q=norm($('#q').value.trim());
+  const l=q?OPS.filter(o=>o[0]===q||o[0].startsWith(q)||norm(o[1]).includes(q)):OPS;
+  $('#res').innerHTML=l.map(o=>`<button data-c="${esc(o[0])}"><b>${esc(o[0])}</b>${esc(o[1])}</button>`).join('')+(q&&!l.length?'<p class="nota">No aparece. Prueba con el código o solo un apellido.</p>':'');
+}
+function elegir(c){S.op=OPS.find(o=>o[0]===c)||null;$('#opBox').hidden=!!S.op;$('#elegido').hidden=!S.op;$('#opTxt').textContent=S.op?S.op[0]+' · '+S.op[1]:'';upd()}
+$('#q').addEventListener('input',buscar);
+$('#res').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(b)elegir(b.dataset.c)});
+$('#cambiar').addEventListener('click',()=>{elegir(null);$('#q').value='';buscar();$('#q').focus()});
+
+function cal(){
+  const y=S.month.getFullYear(),mo=S.month.getMonth();
+  $('#mes').textContent=MES[mo]+' '+y;
+  const first=(new Date(y,mo,1).getDay()+6)%7,n=new Date(y,mo+1,0).getDate();
+  let h=DS.map((d,i)=>`<div class="dw${i>4?' we':''}">${d}</div>`).join('');
+  for(let i=0;i<first;i++)h+='<div class="d out"></div>';
+  for(let d=1;d<=n;d++){
+    const k=key(y,mo,d),we=(first+d-1)%7>4,fe=NOLAB.includes(k),no=we||fe,sel=S.sel.has(k);
+    h+=`<button class="d${no?' no':''}${sel?' sel':''}${k===HOY?' hoy':''}" data-k="${k}"${no?' disabled':''} aria-pressed="${sel}"><b>${d}</b>${fe?'<i>Fest.</i>':''}</button>`;
+  }
+  $('#grid').innerHTML=h;
+}
+$('#grid').addEventListener('click',e=>{const b=e.target.closest('button.d');if(!b||b.disabled)return;const k=b.dataset.k;S.sel.has(k)?S.sel.delete(k):S.sel.add(k);cal();upd()});
+$('#prev').addEventListener('click',()=>{S.month=new Date(S.month.getFullYear(),S.month.getMonth()-1,1);cal()});
+$('#next').addEventListener('click',()=>{S.month=new Date(S.month.getFullYear(),S.month.getMonth()+1,1);cal()});
+
+function texto(){
+  const ks=[...S.sel].sort(),t=document.querySelector('input[name=tipo]:checked').value,n=$('#nota').value.trim();
+  return `${t}\n${S.op[0]} ${S.op[1]}\n${ks.length} día${ks.length>1?'s':''}: ${ks.map(fmt).join(', ')}${n?'\nNota: '+n:''}`;
+}
+function upd(){
+  const ks=[...S.sel].sort();
+  $('#chips').innerHTML=ks.length?ks.map(k=>`<span class="chip">${fmt(k)}</span>`).join(''):'<span class="nota" style="margin:0">Toca los días que pide.</span>';
+  const ok=S.op&&ks.length,a=$('#wa');
+  a.classList.toggle('off',!ok);
+  a.href=ok?'https://wa.me/?text='+encodeURIComponent(texto()):'#';
+  $('#aviso').textContent=ok?'Al pulsar se abre WhatsApp con el mensaje escrito: elige el grupo VACACIONES EMPRESA y envía.':!S.op?'Falta elegir el operario.':'Faltan los días.';
+}
+document.querySelectorAll('input[name=tipo]').forEach(r=>r.addEventListener('change',upd));
+$('#nota').addEventListener('input',upd);
+$('#copiar').addEventListener('click',async()=>{
+  if(!S.op||!S.sel.size){$('#aviso').textContent='Elige operario y días antes de copiar.';return}
+  try{await navigator.clipboard.writeText(texto());$('#aviso').textContent='Texto copiado. Pégalo en el grupo VACACIONES EMPRESA.'}catch(e){$('#aviso').textContent='No se ha podido copiar. Usa el botón verde.'}
+});
+const ENC={"s":"daffBOIqOXOK53Chs/TqLw==","v":"hF5MWkjWy4bcmAi9","i":300000,"d":"rIejkfWCbBwAVUz4EJXmqobcL5wk7tX4Fb0P22Dm8ppEXvgS8mwlYxrTXbUm5dsR6fKWInShqOt1p6W2Cpb/xV8RRkGPuS4kNYktDVzd0zwwC5+TIxdGKryjYi1cjBsHeWNRY7hv6LnWQ96h6H83MUL7A3TiWdoExGou1lhy8hSBWCt5tLWY3ku5UbtzEup8qCD+BCEx+ON1jV5+9ecZDFXO+znkJHV3ctyNzRWx4fDv+uCqQH7ArqOKknLPhKrfjg0BMJZBi4lA2/2BBTa2KyM7fyZhk3rV979W6D5Ii4z+jUMqFsljkcZC9SXeelN6SI9x4y72WCXOfwkSJyRKGi41TZmdgaQ43ENZ/U+VdLD5HbOip78qSmwJ2oGVfZFO2GwC8Nb4tL9jKRyn1+e7xyB53aaOUA4Xe3hqz4OFLiP5I1CslIgkTaT7v5z2i4aW/KGWkUWA59N8y9DPGuxBZpYpoNSkWsI0moE6y026BHB0L49JHZzkf3BDgz/ek9x7IiNcOGPErTRdTc5N4bY1gKVtOROpxAtY3bbVVqYqMVCiIdu0kqm84emNhng0kHsR2boAOGu4HkBZGopND+PxkAtyug9atT8QKw/shqZGpSpW7jOUd1Q/3o9Yo72ED4LuulaB449hE0r5EAOF9LEPrxtHNt7lPDxZrfG1DWp8CL+w4oIw9ISyrnKZVT2YEKS3n0YGAjoj0ML69wvlEFi+/Dp2z77JHHFYmo1SF/1W8eblxcHFAAhdEBaKkOdPCq8Vr7bqi7n/1nxL+hgOpnDt+8K1CJiyzjc7Ua2dBHODqRh2mQFb3ydHY8AM08HgGqEgNFigoL5qe8KKCmoeskv1H+ImNuY6FTjtDQD+pd8rN6dvUBO/VA0/akU7aTZTr71tQoPcXxPLx0UdsN9QKZnTOK+uzEuP+bOnp7MBh+0sMIYrVN6SPFrLXdqg+KEl2cktQAzVC/Dm05ZTbZiqY2XVTToXgUC8ZE9qmHeHwO4YFYIHmY8fTwfPLgG3I9K0VE/oNzahVD7hwXCSRE/wP+QQAYAG3E6gYN4NEXY/5Yfqd/TvEgQqCFx9gvPrUgudKxsuJl1iNs7No4guIDHOa+yVyk5B/6LB4qg+7TNIRhd9TqtUV9arC2n8QtzH6Ab22NeBSWQdquc17XPBRE7TiPwXs/K+q5TNcUmsGTyPMbXqbK29Hw5mMEgUpOD8M305UOian8TXs59WIMUiQ2IZmwd3vnzR5foaN2nQGMLJwiENPbDrMAWpimkO8rEBrTcUMC7zADIELcmonFoZ4fqLSdwWB9voR/tK68ddIfUTJtEf2/s5NawESltuXTB+q8NJ9wrz35kcv/dcsNAwTe8iZny89oVGTslKlxWpTDm99WIZ/QpGSm3ZoJ23VknWBKn9DmQawbXa6YgeEdVaBDg9sVhPLfcfidLfUp3KNcxW92yI1CT6gmBc7LMj4K+MXUXxIcpnyAWq+Mz9FzpO+T3rF91rg5X8yzNifO7BwyAdknlpkVazS1E30ogK5AkU0Gant793kGZVsWz049yCLO5vxEYqvLHRwkgvv6ShjnKsk7fIvx1jVZekkOd7GXPDgTsxyNrjerjSOfMjsoccKJQnyp7YcqRsyM5AKU3qQHLLhHO9pSk0hAEu4cc2XUmtfhD3F5Jppf2pEFwykuasgm4jnJaDCVFobWmRYCuW38KCi8WhyA9wr+VLHQNGLU1xPMZXtKE65pCzB20oiHd5vi+n1nkXEdXM0qBXliMQ4oVAVFSisqz/AHRGNamXSfaAH9fqV1EQ7b/GXk78Bb7LVmFiYzSh4nriO1tLTfgWCf3AJA8B2X0di22rIkrviXWN5+1jzsN2/vwNC13fzqneYAoaYuOG5wuINRuUnyZyKi6qJHHH3cVqTmmpR0ex6X4p4COFShHkZYiPe9pEKVB1FjzaI3uc2Fu6ulcRxcTNqIHqYQp4GisNdzG44BuEwmDaCl2RwjOV2dWUX2ZCxg+b1AXVlIpTFOUGj9usZZ1k9tQ5BkDGzhCSkhMBifItSgQeNW6FvDMC5buzQIW58V1W/FMM8e3PK+6pnRo8fURQZ7YjucViLkLedGEkuZgTma30Edt8WHBkiuFRIA+4eGXyXeJ5gs/Ysxi+gelxy2KpFuCw8qntCS5AeWlDuObLd1NS6Z/0RBCjlByR07Fzsba6cofoTvalVpaIzkEO0dxkWkbl4LNAM+v7GbuDpeV/sdGSXIZY9l8u7jnJukvuNQA6E2uxUacEzzBBbpAljz6QVpObmRWAUU1lOebVvFvHl9jptgXUIc1k9QdUVCzuk28+dJGcaO/Ilq5fLs1wab2M7WD+OwcqrmA7POxS8UZCqyNiyBECJ6OYAz2UqZ8Zo9u7f3JwFwENaI6uQFX4VNdnUvP+YhFXn5BEYtnQCCiyOvPIlBjEr0FrdlaR5N75RTqk5pbE+H6Hc0zJEdzVyqtPnUSBfycRUDye/VwFtezFHxnvUSD0ekSD1tYLbvSo2jrvqzkGixwbtmFKpKWy6D68+vUB0ZmP372YK3qUYN3jevpSK5eERGvBDblsPscK75er9GBiNzLAX9iGyZZUBsBvVSFchtkMqx5vRPjhCZrY0u7XxZi5031TylUCWNycHkQ++I7endfOMSBhxyg4cH6BFELwDzZkSeOBZMqOixSkUZUbEey+mXfWnQZcsBzuVZ74LlXRSOP4DSvnSe5Y2nXzKsv2uZe4i4h1kTiuCKJtfhdjBisTA3hnJ29D6epC8SM3mpJ8rUDmyjbQhmcCyzINM4PSyHkwTZ7wCbWbUd+9vRddFsaY3kW7MX9d9fN3p/bXW/icC+v5UpH37Ykz2LVUeQgdwti4ZIhYv+F0rntRRTS9plLA93ZHurJ8J5GlBBSYZtWK4e3ly9tDN8gomgTjCbOKRS4kt89Zs6TgrI3pjMMHG1m+hdTky+VFgRb7YKlyEXer8fl6HnMxgWf8shr1g7xFIPY/9l7LdxYKuZ2h91p8U6dYhsrkaQCd1yuP2LjCiQ9mMjB+XEmyr8BOATLvBklklj+tFuuzmKJo4YoiuXWQSZdjZcwGBBQhXuw254z8HBvesgxhisLeiqoYAhPzvfL3riJWeF3WdQmaII6tPae1drOJ020XjEao6E1eQwcUeb9m7/j7UN0Lw/3MuWBdYRz532gPQYo4uyKI+jZ51+XvMyGiPdEIUDxOWkZNxHnJPIy5zBQ0sNH++yDgUJswHi2rSiuj+Wsv761ZRLJ6ni8auIWGA1/WWOt+W8CMe2IWdCILTgDxzfsWo/b+h/QpWJjqg9yQ++3pzsQsy11xZcrI6K4fuiK94cZPGrHjCAH59Lg6imGIgtNcXU3fS47gQita7bT45XeCYPoxZubsWzNs4cM7kU9a4NPk181nVh0eQDIvnartTmYDB7DEo66IwJJ2hr5q3y8N7KltQSDEYPql4FiE5KyDS9iy2Fqrmef2bnwbnu5DVkT+9jneMbUoYXJVAN2TC8c1N6D2PROFwEX56k1N95MxGW4qR46BbIrlEAsWuvaCdl4lBDHxXQlfmKew/K0aIdp4+7LLc4gbwBuIHwaQCaest0qYrZWDFIyU1sEVpgGyHJRBbnTOThkUA3eC+PbUcXisr9uaBZwDih7EbVgziZccLimbtvLHYpPY/OroScit6HnlRSa+FCNlgUZh5W4LV9LVaYnmY2MHUK0Uc0VU8E1fCfb9A/vFoGmN+r7X/nvTUPbjy6BcxTToympd+r+TApvbuNbHs1Fj/oEZPuCI1NKeYvDHTo65wOlK4Ea2j0tSZpxgAgZ1Id4t1w+V1u4ptoKiwSEdzj4M3PgW4h8T4AdVpKXDDkzRjjzlD3lPRhReeePuPDvKv2AfFXS3C2WeJqvmL8SwqTdGMSaGfKjSUokWeRd6QnpmLvFf8QEzTvxCY2mg6bVqO3e6pUHi7i3IWDCRuHJQ1RRoom2Dk+KGpm0nS+OIkHACJXNuW+yFxCGQQRx3WnvWxHMG3ttebLNmwftz3ynQVTLWS0uAceFQ+LiH2CzkJb6aX2Gabfh5MV9g61q1SjDWI6I0b0+s6MJD/Bjzd6VxFvo3wgzk1AW3lIZOUJxEUk2A1I0YNEt2Zo9lnS6biLK2wuOz1wqcB72JnizuIrnrLnOJFZj4RSzrEK8bMY3X/j979HYH95pDBVE4wom2NyJGYiNdms91xKyPFig2gFBl7Hi85Qg5A2RCf/EtY+xQZlY2PqR5VObKI6aljPHnJZDTtDiLimkJxtj4zHOxRE3qgIdaAFXy0tyMo0jIjOvrOkE5y39ACEii/Qmu8FLhSmjqAmK01zzepzeidMUGw4BrOGRMVNV1S+OZQla9Zkt64HNUNG/837PooMNe2CGhPkyTr8e8ZQVt0AZrHuHH4W+gOA6zmijwMIXl+J1gSdgaf+QWGhp9ZALb1DpxNV6p/P/lqO5M7MBoF6bRL6IAMysDX5SqApQAAr9UA+O6bdCmzMfCXDJPlEmzjvbTEf/TzefSU8H8hDvq9B0zvsCPbGSCpv6lPbIbp73pAZ3URonyvYOLLIuJ04fvh+ON/miurnphOYuCOVa4WtpU2/RApImK+LYlHmfbG0/ti40bm+TmLWaAdgjHvBgSyOa67elCzwDrrKRimXZLq2YMF4Sxz7fpuKgQT0HImUYqJdPTzjn1mBhrzahU2icdbCjPQRB49tXGKM+OBTHi/O/P4WWs8DAwuvte7SW/ss5lc+9FUBdUfC/LJG3+fCqLSAsvtWxuVYfKgaljrMMnwvtmxHgXL4OnsakR48rOIPXy5lStu59V4OxQpiTvyi+Zu8GluncRGQa3sD5YutnJQRdYgE/7fkI7/0Oo75hQbHOLt0HaXJ/aLxl2RRp7G+gLUb3X82dwHqRidXqvDz2OCu+cGMx4I14gWsi2l18my1/q6NmIwfCEHLGM64I7kNBjqI75FTAbLgdakAmLQzsVWNwot/UlAYJe+EZASZk3V/32UirqaYIXrjAl2agAFMwOKOGGaFy6KwFZla/9hXqpTcohI03/dxIByhmlMT/itEgdVgZ1dfXjE3nDIlJ1epCQbf6FpwWKlqH0tpZ8WhAKqymfiPXxf8FIOBEFPMrIhV6OO4n+z47DfUAOYeRt40EUG6vN9lv1wp5JFx3vHGrKjSyND3c="};
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function abrir(){
+  const pw=$('#clave').value.trim();if(!pw)return;
+  $('#lockMsg').textContent='Comprobando…';
+  try{
+    const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+    const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(ENC.s),iterations:ENC.i,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+    const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(ENC.v)},k,b64(ENC.d));
+    OPS=JSON.parse(new TextDecoder().decode(pt));
+    $('#lock').hidden=true;$('#app').hidden=false;cal();buscar();upd();
+  }catch(e){$('#lockMsg').textContent='Clave incorrecta.'}
+}
+$('#entrar').addEventListener('click',abrir);
+$('#clave').addEventListener('keydown',e=>{if(e.key==='Enter')abrir()});
+}
+</script>
+</body>
+</html>
