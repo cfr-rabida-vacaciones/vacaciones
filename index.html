@@ -195,7 +195,7 @@ $('#wa').addEventListener('click',async()=>{
   const tipo=document.querySelector('input[name=tipo]:checked').value,av=$('#aviso'),b=$('#wa');
   S.env=true;b.classList.add('off');b.textContent='Enviando…';av.className='nota';av.textContent='Enviando a la oficina…';
   try{
-    const r=await fetch('https://formsubmit.co/ajax/vacaciones@construccionesyferrallas.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({_subject:tipo+' '+S.op[0]+' '+S.op[1],_template:'box',_captcha:'false',Tipo:tipo,Operario:S.op[0]+' '+S.op[1],Dias:ks.length+' día'+(ks.length>1?'s':'')+': '+ks.map(fmt).join(', '),Nota:$('#nota').value.trim()||'-',Mensaje:texto()})});
+    const r=await fetch('https://formsubmit.co/ajax/22600385cef44ed0e2c23b13366ddacf',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({_subject:tipo+' '+S.op[0]+' '+S.op[1],_template:'box',_captcha:'false',Tipo:tipo,Operario:S.op[0]+' '+S.op[1],Dias:ks.length+' día'+(ks.length>1?'s':'')+': '+ks.map(fmt).join(', '),Nota:$('#nota').value.trim()||'-',Mensaje:texto()})});
     const j=await r.json().catch(()=>({}));
     if(!r.ok||String(j.success)!=='true')throw new Error(j.message||'error');
     const n=S.op[0]+' '+S.op[1];S.sel.clear();$('#nota').value='';cal();upd();
