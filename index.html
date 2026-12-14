@@ -198,10 +198,12 @@ $('#wa').addEventListener('click',async()=>{
   S.env=true;b.classList.add('off');b.textContent='Enviando…';av.className='nota';av.textContent='Enviando a la oficina…';
   try{
     const fd=new FormData();const add=(k,v)=>fd.append(k,v);
-    add('_subject',tipo+' '+S.op[0]+' '+S.op[1]);add('_template','box');add('_captcha','false');add('Tipo',tipo);add('Operario',S.op[0]+' '+S.op[1]);add('Dias',ks.length+' día'+(ks.length>1?'s':'')+': '+ks.map(fmt).join(', '));add('Nota',$('#nota').value.trim()||'-');add('Mensaje',texto());
+    add('access_key','11bbce4d-6ac9-45a2-8f48-168cae992dac');add('subject',tipo+' '+S.op[0]+' '+S.op[1]);add('from_name','Pedir vacaciones');add('Tipo',tipo);add('Operario',S.op[0]+' '+S.op[1]);add('Dias',ks.length+' día'+(ks.length>1?'s':'')+': '+ks.map(fmt).join(', '));add('Nota',$('#nota').value.trim()||'-');add('Mensaje',texto());
     const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),25000);
-    await fetch('https://formsubmit.co/ajax/22600385cef44ed0e2c23b13366ddacf',{method:'POST',mode:'no-cors',keepalive:true,body:fd,signal:ctl.signal});
+    const r=await fetch('https://api.web3forms.com/submit',{method:'POST',body:fd,signal:ctl.signal});
     clearTimeout(tm);
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||!j.success)throw new Error(j.message||'error');
     const n=S.op[0]+' '+S.op[1];S.sel.clear();$('#nota').value='';cal();upd();
     av.className='nota ok';av.textContent='✓ Enviado a la oficina: '+n+', '+ks.length+' día'+(ks.length>1?'s':'')+'.';
   }catch(e){av.className='nota';av.style.color='var(--red)';av.textContent='No se ha podido enviar automáticamente. Pulsa el botón de abajo para enviarlo desde tu correo.';
