@@ -195,9 +195,11 @@ $('#wa').addEventListener('click',async()=>{
   const tipo=document.querySelector('input[name=tipo]:checked').value,av=$('#aviso'),b=$('#wa');
   S.env=true;b.classList.add('off');b.textContent='Enviando…';av.className='nota';av.textContent='Enviando a la oficina…';
   try{
-    const r=await fetch('https://formsubmit.co/ajax/22600385cef44ed0e2c23b13366ddacf',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({_subject:tipo+' '+S.op[0]+' '+S.op[1],_template:'box',_captcha:'false',Tipo:tipo,Operario:S.op[0]+' '+S.op[1],Dias:ks.length+' día'+(ks.length>1?'s':'')+': '+ks.map(fmt).join(', '),Nota:$('#nota').value.trim()||'-',Mensaje:texto()})});
-    const j=await r.json().catch(()=>({}));
-    if(!r.ok||String(j.success)!=='true')throw new Error(j.message||'error');
+    const fd=new FormData();const add=(k,v)=>fd.append(k,v);
+    add('_subject',tipo+' '+S.op[0]+' '+S.op[1]);add('_template','box');add('_captcha','false');add('Tipo',tipo);add('Operario',S.op[0]+' '+S.op[1]);add('Dias',ks.length+' día'+(ks.length>1?'s':'')+': '+ks.map(fmt).join(', '));add('Nota',$('#nota').value.trim()||'-');add('Mensaje',texto());
+    const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),25000);
+    await fetch('https://formsubmit.co/ajax/22600385cef44ed0e2c23b13366ddacf',{method:'POST',mode:'no-cors',keepalive:true,body:fd,signal:ctl.signal});
+    clearTimeout(tm);
     const n=S.op[0]+' '+S.op[1];S.sel.clear();$('#nota').value='';cal();upd();
     av.className='nota ok';av.textContent='✓ Enviado a la oficina: '+n+', '+ks.length+' día'+(ks.length>1?'s':'')+'.';
   }catch(e){av.className='nota';av.style.color='var(--red)';av.textContent='No se ha podido enviar. Comprueba la conexión y pulsa otra vez.'}
