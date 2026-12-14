@@ -14,7 +14,10 @@
    COLOUR white paper, black ink, almanac red, blue selected, WhatsApp green on the send button
    TYPE Barlow Condensed + Barlow
    LAYOUT one column on phone; calendar left, steps right on laptop */
+:root{--bg:#fff;--paper:#f5f3ee;--ink:#151515;--mute:#5d5a54;--line:#dcd8cf;--red:#c8102e;--sel:#1d4ed8;--wa:#1f9d55}
+@supports (color:light-dark(red,red)){
 :root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--paper:light-dark(#f5f3ee,#1d1d1b);--ink:light-dark(#151515,#f1efe9);--mute:light-dark(#5d5a54,#aaa69d);--line:light-dark(#dcd8cf,#363531);--red:light-dark(#c8102e,#ff5c70);--sel:light-dark(#1d4ed8,#6f96ff);--wa:#1f9d55}
+}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
