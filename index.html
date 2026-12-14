@@ -60,6 +60,7 @@ textarea{min-height:64px}
 .tipos input{width:20px;height:20px}
 .enviar{display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:14px;background:var(--wa);color:#fff;font-weight:700;font-size:18px;text-decoration:none}
 .enviar{width:100%;border:0;cursor:pointer;font-family:inherit}
+[hidden]{display:none!important}
 .enviar.off{opacity:.4;pointer-events:none}
 .ok{color:var(--wa);font-weight:700}
 .sec{margin-top:8px;width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;background:transparent;cursor:pointer;font-weight:600}
@@ -125,6 +126,7 @@ textarea{min-height:64px}
     <div class="paso">
       <h2><span>4</span>Enviar</h2>
       <button class="enviar off" id="wa" type="button">Enviar por correo</button>
+      <a class="enviar" id="plan" href="#" hidden style="margin-top:8px;background:var(--ink);color:var(--bg)">Enviar desde mi correo</a>
       <button class="sec" id="copiar">Copiar el texto</button>
       <p class="nota" id="aviso">Al pulsar, la petición se envía sola a la oficina.</p>
     </div>
@@ -188,7 +190,7 @@ function upd(){
   $('#chips').innerHTML=ks.length?ks.map(k=>`<span class="chip">${fmt(k)}</span>`).join(''):'<span class="nota" style="margin:0">Toca los días que pide.</span>';
   const ok=S.op&&ks.length,a=$('#wa');
   a.classList.toggle('off',!ok);
-  $('#aviso').style.color='';$('#aviso').className='nota';$('#aviso').textContent=ok?'Al pulsar, la petición se envía sola a la oficina.':!S.op?'Falta elegir el operario.':'Faltan los días.';
+  $('#plan').hidden=true;$('#aviso').style.color='';$('#aviso').className='nota';$('#aviso').textContent=ok?'Al pulsar, la petición se envía sola a la oficina.':!S.op?'Falta elegir el operario.':'Faltan los días.';
 }
 $('#wa').addEventListener('click',async()=>{
   const ks=[...S.sel].sort();if(!S.op||!ks.length||S.env)return;
@@ -202,7 +204,8 @@ $('#wa').addEventListener('click',async()=>{
     clearTimeout(tm);
     const n=S.op[0]+' '+S.op[1];S.sel.clear();$('#nota').value='';cal();upd();
     av.className='nota ok';av.textContent='✓ Enviado a la oficina: '+n+', '+ks.length+' día'+(ks.length>1?'s':'')+'.';
-  }catch(e){av.className='nota';av.style.color='var(--red)';av.textContent='No se ha podido enviar. Comprueba la conexión y pulsa otra vez.'}
+  }catch(e){av.className='nota';av.style.color='var(--red)';av.textContent='No se ha podido enviar automáticamente. Pulsa el botón de abajo para enviarlo desde tu correo.';
+    const m=$('#plan');m.href='mailto:vacaciones@construccionesyferrallas.com?subject='+encodeURIComponent(tipo+' '+S.op[0]+' '+S.op[1])+'&body='+encodeURIComponent(texto());m.hidden=false}
   S.env=false;b.textContent='Enviar por correo';b.classList.toggle('off',!(S.op&&S.sel.size));
 });
 document.querySelectorAll('input[name=tipo]').forEach(r=>r.addEventListener('change',upd));
