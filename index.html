@@ -65,12 +65,10 @@ textarea{min-height:64px}
 .estado{margin-top:10px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
 .et{font-weight:700;font-size:16px}
 .et b{font:700 26px/1 "Barlow Condensed",sans-serif}
-.barra{display:flex;height:16px;border-radius:8px;background:var(--line);overflow:hidden;margin-top:8px}
-.barra i{display:block;height:100%}
-#bUsado{background:var(--ink)}
-#bNuevo{background:var(--sel)}
-.estado.pasa #bNuevo{background:var(--red)}
-.estado.pasa .et{color:var(--red)}
+.barra{display:flex;flex-wrap:wrap;gap:3px;margin-top:8px;min-height:18px}
+.barra i{display:block;width:18px;height:18px;border-radius:4px}
+.barra i.u{background:var(--ink)}
+.barra i.n{background:var(--sel)}
 @media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}.cal{padding:8px}.grid{gap:3px}}
 </style>
 </head>
@@ -95,7 +93,7 @@ textarea{min-height:64px}
         <div class="res" id="res"></div>
       </div>
       <div class="elegido" id="elegido" hidden><span id="opTxt"></span><button id="cambiar">Cambiar</button></div>
-      <div class="estado" id="estado" hidden><div class="et" id="etTxt"></div><div class="barra"><i id="bUsado"></i><i id="bNuevo"></i></div><div class="nota" id="etNota"></div></div>
+      <div class="estado" id="estado" hidden><div class="et" id="etTxt"></div><div class="barra" id="barra"></div><div class="nota" id="etNota"></div></div>
     </div>
     <div class="paso">
       <h2><span>2</span>Tipo</h2>
@@ -178,11 +176,10 @@ function texto(){
 function barra(ks){
   if(!S.op)return;
   const y=ks.length?+ks[0].slice(0,4):S.month.getFullYear();
-  const usado=y===2026?(S.op[2]||0):0,nuevo=ks.filter(k=>+k.slice(0,4)===y&&$('input[name=tipo]:checked').value==='VACACIONES').length,tot=usado+nuevo,MAX=12;
-  $('#estado').classList.toggle('pasa',tot>MAX);
-  $('#etTxt').innerHTML=`Vacaciones ${y}: lleva <b>${usado}</b> de ${MAX}`+(nuevo?` · con esta petición <b>${tot}</b>`:'')+` · le quedan <b>${Math.max(0,MAX-tot)}</b>`+(tot>MAX?` · se pasa ${tot-MAX}`:'');
-  $('#bUsado').style.width=Math.min(100,usado/MAX*100)+'%';$('#bNuevo').style.width=Math.max(0,Math.min(100,tot/MAX*100)-Math.min(100,usado/MAX*100))+'%';
-  $('#etNota').textContent=y===2026?'Días cargados en el Excel a '+ACT+'.':'Año '+y+': aún sin días cargados.';
+  const usado=y===2026?(S.op[2]||0):0,nuevo=ks.filter(k=>+k.slice(0,4)===y&&$('input[name=tipo]:checked').value==='VACACIONES').length;
+  $('#etTxt').innerHTML=`Vacaciones ${y}: lleva <b>${usado}</b> día${usado===1?'':'s'}`+(nuevo?` · con esta petición <b>${usado+nuevo}</b>`:'');
+  $('#barra').innerHTML='<i class="u"></i>'.repeat(usado)+'<i class="n"></i>'.repeat(nuevo);
+  $('#etNota').textContent=(y===2026?'Negro: días ya cargados en el Excel a '+ACT+'.':'Año '+y+': aún sin días cargados.')+(nuevo?' Azul: los de esta petición.':'');
 }
 function upd(){
   const ks=[...S.sel].sort();barra(ks);
